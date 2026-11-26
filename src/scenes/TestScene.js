@@ -11,6 +11,9 @@ import wandererSprite from '../assets/sprites/wanderer.png';
 import portalSprite from '../assets/sprites/portal.png';
 import abilitiesSprite from '../assets/sprites/habilidades.png';
 
+import aetherBackground from '../assets/bg/aether.png';
+import umbraBackground from '../assets/bg/umbra.png';
+
 import level01 from '../levels/data/level01.js';
 import level02 from '../levels/data/level02.js';
 import level03 from '../levels/data/level03.js';
@@ -63,6 +66,16 @@ export default class TestScene extends Phaser.Scene {
             }
         );
 
+        this.load.image(
+            'aetherBackground',
+            aetherBackground
+        );
+
+        this.load.image(
+            'umbraBackground',
+            umbraBackground
+        );
+
     }
 
     create(data = {}) {
@@ -101,6 +114,13 @@ export default class TestScene extends Phaser.Scene {
             );
 
         }
+
+        this.initialDimension =
+            levelData.dimensions.initial ?? 'aether';
+
+        this.createDimensionBackgrounds(
+            this.initialDimension
+        );
 
         this.isLevelCompleted = false;
         this.isLevelFailed = false;
@@ -178,6 +198,59 @@ export default class TestScene extends Phaser.Scene {
         console.log(
             'Aether Glide level:',
             this.player.abilityManager.getLevel('aetherGlide')
+        );
+
+    }
+
+    createDimensionBackgrounds(initialDimension) {
+
+        this.dimensionBackgrounds = {};
+
+        const backgrounds = {
+            aether: 'aetherBackground',
+            umbra: 'umbraBackground'
+        };
+
+        Object.entries(backgrounds).forEach(
+            ([dimension, texture]) => {
+
+                const background = this.add.image(
+                    240,
+                    135,
+                    texture
+                );
+
+                const scale = Math.max(
+                    480 / background.width,
+                    270 / background.height
+                );
+
+                background.setScale(scale);
+                background.setScrollFactor(0);
+                background.setDepth(-100);
+
+                background.setVisible(
+                    dimension === initialDimension
+                );
+
+                this.dimensionBackgrounds[dimension] =
+                    background;
+
+            }
+        );
+
+    }
+
+    setDimensionBackground(dimension) {
+
+        Object.entries(this.dimensionBackgrounds).forEach(
+            ([key, background]) => {
+
+                background.setVisible(
+                    key === dimension
+                );
+
+            }
         );
 
     }
