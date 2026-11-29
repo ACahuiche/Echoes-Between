@@ -6,7 +6,9 @@ export default class DimensionManager {
     constructor(scene) {
 
         this.scene = scene;
-        this.currentDimension = 'aether';
+        this.currentDimension =
+            scene.initialDimension ?? 'aether';
+
         this.player = null;
         this.objects = [];
 
@@ -18,10 +20,17 @@ export default class DimensionManager {
         this.scene.cameras.main.setBackgroundColor(
             this.backgrounds[this.currentDimension]
         );
+
+        this.scene.setDimensionBackground(
+            this.currentDimension
+        );
+
     }
 
     setPlayer(player) {
+
         this.player = player;
+
     }
 
     register(gameObject, dimension = 'shared') {
@@ -32,7 +41,9 @@ export default class DimensionManager {
         };
 
         if (gameObject.mechanismOpen === undefined) {
+
             gameObject.mechanismOpen = false;
+
         }
 
         this.objects.push(entry);
@@ -40,6 +51,7 @@ export default class DimensionManager {
         this.applyObjectState(entry);
 
         return entry;
+
     }
 
     applyObjectState(entry) {
@@ -57,29 +69,33 @@ export default class DimensionManager {
         gameObject.setVisible(isAvailable);
 
         if (gameObject.body) {
+
             gameObject.body.enable = isAvailable;
+
         }
+
     }
 
     handleInput(shiftKey) {
 
         if (!Phaser.Input.Keyboard.JustDown(shiftKey)) {
+
             return;
+
         }
 
         this.switchDimension();
+
     }
 
     switchDimension() {
 
-        const nextDimension =
-            this.currentDimension === 'aether'
-                ? 'umbra'
-                : 'aether';
+        const nextDimension = this.currentDimension === 'aether' ? 'umbra' : 'aether';
 
         if (!this.canEnterDimension(nextDimension)) {
             console.log('Dimensional shift blocked');
             return false;
+
         }
 
         this.currentDimension = nextDimension;
@@ -92,15 +108,15 @@ export default class DimensionManager {
             this.backgrounds[this.currentDimension]
         );
 
-        console.log(
-            `Current dimension: ${this.currentDimension}`
+        this.scene.setDimensionBackground(
+            this.currentDimension
         );
 
+        console.log(`Current dimension: ${this.currentDimension}`);
         return true;
     }
 
     canEnterDimension(dimension) {
-
         if (!this.player) {
             return true;
         }
@@ -116,10 +132,7 @@ export default class DimensionManager {
 
         for (const entry of this.objects) {
 
-            if (
-                entry.dimension === 'shared' ||
-                entry.dimension !== dimension
-            ) {
+            if (entry.dimension === 'shared' || entry.dimension !== dimension) {
                 continue;
             }
 
@@ -142,17 +155,11 @@ export default class DimensionManager {
                 body.height
             );
 
-            if (
-                Phaser.Geom.Intersects.RectangleToRectangle(
-                    playerBounds,
-                    obstacleBounds
-                )
-            ) {
+            if (Phaser.Geom.Intersects.RectangleToRectangle(playerBounds, obstacleBounds)) {
                 return false;
             }
-        }
 
+        }
         return true;
     }
-
 }
